@@ -29,6 +29,8 @@ Update these **as you work**, not at the end: a session can stop at any moment. 
 
 ## Resuming
 
+**Before any work on a task that is not `in progress`** (`todo`, `stalled` or `done`), have `task-manager` run `start NAME`, and pass on any warning it prints. Otherwise the table is wrong and the priority warning never appears.
+
 Read the task folder first and rely on nothing from an earlier session. For a tracker task, have `tracker-connector` check for changes. Check that the recorded state is still true (branches, files) before building on it. Then continue from Next step.
 
 ## From a tracker item to a feature

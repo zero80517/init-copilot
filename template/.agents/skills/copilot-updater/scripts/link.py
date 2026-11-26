@@ -5,6 +5,7 @@ elsewhere.
 """
 import argparse
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -36,6 +37,28 @@ def remove_link(path):
         os.rmdir(path)
     except OSError:
         os.unlink(path)
+
+
+def contents(folder):
+    """{relative path: content} of a folder, or None if it holds a link."""
+    found = {}
+    for parent, folders, files in os.walk(folder):
+        if any(is_link(os.path.join(parent, name)) for name in folders + files):
+            return None
+        folders[:] = [name for name in folders if name != "__pycache__"]
+        for name in files:
+            path = Path(parent) / name
+            found[path.relative_to(folder).as_posix()] = path.read_bytes().replace(b"\r\n", b"\n")
+    return found
+
+
+def difference_from_skills(copy, skills):
+    """None when `copy` only repeats `skills`; otherwise what sets it apart."""
+    copied, original = contents(copy), contents(skills)
+    if copied is None:
+        return "it contains a link"
+    differing = sorted(name for name, data in copied.items() if original.get(name) != data)
+    return f"{differing[0]} is not the same in .agents/skills" if differing else None
 
 
 def points_to_skills(root):
@@ -74,10 +97,15 @@ def create(root):
     if not points_to_skills(root):
         if is_link(link):
             remove_link(link)
-        elif link.is_dir() and not any(link.iterdir()):
-            link.rmdir()
+        elif link.is_dir():
+            # Copying a Copilot can turn the link into a real folder of copies.
+            different = difference_from_skills(link, target)
+            if different:
+                fail(f"refusing to replace {link}: {different}. "
+                     "Move that folder out of .claude, then run this again")
+            shutil.rmtree(link)
         elif os.path.lexists(link):
-            fail(f"refusing to replace {link}: it is not a link and has content; move it first")
+            fail(f"refusing to replace {link}: it is a file; move it first")
         link.parent.mkdir(parents=True, exist_ok=True)
         if os.name == "nt":
             # Relative paths with cwd=root keep characters such as & away from cmd.exe.

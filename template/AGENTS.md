@@ -4,6 +4,10 @@ This folder is the user's Copilot: the workspace from which you help with the pr
 
 Run commands from this folder. `<tasks>` below means `python .agents/skills/task-manager/scripts/tasks.py` (use `python3` where `python` is not Python 3).
 
+## First: are the skills there?
+
+If the skills in the table below are not among your available skills, the skills link is broken, usually because this folder was moved or copied. Before anything else, run `python .agents/skills/copilot-updater/scripts/link.py create --root .`, then tell the user to start a new session. If it refuses, show the user why. Do not delete or relink `.claude/skills` yourself.
+
 ## Always
 
 1. Read `config/language.md`. Reply, and write task and wiki documents, in that language.

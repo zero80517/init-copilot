@@ -95,6 +95,9 @@ def install(args):
     git(target, "init", "-q")
     # Supplied and generated files stay LF, so their hashes and diffs stay stable.
     git(target, "config", "core.autocrlf", "false")
+    # The Copilot tracks everything, so the user's global ignore rules must not apply here.
+    # git skips an ignore file that does not exist.
+    git(target, "config", "core.excludesFile", ".git/info/no-global-ignore")
     link(target)
     git(target, "add", "-A")
     git(target, "commit", "-q", "-m", f"copilot: install {version}")

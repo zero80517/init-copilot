@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -71,6 +72,34 @@ class LinkTest(unittest.TestCase):
         self.assert_ok(link("create", moved))
         self.assert_ok(link("verify", moved))
         self.assertEqual(self.through_link(moved), "demo skill")
+
+    def copied(self):
+        """What copying a Copilot on Windows leaves: the link becomes a real folder of copies."""
+        real = self.root / ".claude" / "skills"
+        shutil.copytree(self.root / ".agents" / "skills", real)
+        return real
+
+    def test_replaces_an_identical_copy(self):
+        real = self.copied()
+        # Line endings alone do not make it a different file.
+        (real / "demo" / "SKILL.md").write_bytes(b"demo skill")
+        self.assert_ok(link("create", self.root))
+        self.assert_ok(link("verify", self.root))
+        self.assertEqual(self.through_link(self.root), "demo skill")
+
+    def test_refuses_a_copy_that_differs(self):
+        real = self.copied()
+        (real / "demo" / "SKILL.md").write_text("edited here", encoding="utf-8")
+        result = link("create", self.root)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("demo/SKILL.md", result.stderr)
+        self.assertEqual((real / "demo" / "SKILL.md").read_text(encoding="utf-8"), "edited here")
+
+    def test_refuses_a_copy_with_an_extra_file(self):
+        real = self.copied()
+        (real / "demo" / "only-here.md").write_text("mine", encoding="utf-8")
+        self.assertEqual(link("create", self.root).returncode, 1)
+        self.assertTrue((real / "demo" / "only-here.md").is_file())
 
     def test_replacing_a_link_keeps_the_old_target(self):
         other = self.base / "other"

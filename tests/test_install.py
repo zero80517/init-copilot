@@ -121,6 +121,27 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(git(self.target, "config", "--local", "core.autocrlf").strip(), "false")
         self.assertEqual(git(self.target, "ls-files", ".claude"), "")
 
+    def test_global_ignore_rules_do_not_hide_copilot_files(self):
+        ignore = self.base / "global-ignore"
+        ignore.write_text("*.log\ntools/\n", encoding="utf-8")
+        config = self.base / "gitconfig"
+        config.write_text(f"[core]\n\texcludesFile = {ignore.as_posix()}\n", encoding="utf-8")
+        env = dict(GIT_ENV, GIT_CONFIG_GLOBAL=str(config))
+        result = subprocess.run(
+            [sys.executable, str(INSTALLER), "install", "--target", str(self.target)],
+            capture_output=True, encoding="utf-8", env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for relative in ("tasks/a/source/tracker/error.log", "tools/mine.py"):
+            path = self.target / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("x", encoding="utf-8")
+        subprocess.run(["git", "-C", str(self.target), "add", "-A"], check=True, env=env)
+        tracked = subprocess.run(
+            ["git", "-C", str(self.target), "ls-files"],
+            capture_output=True, encoding="utf-8", check=True, env=env).stdout.splitlines()
+        self.assertIn("tasks/a/source/tracker/error.log", tracked)
+        self.assertIn("tools/mine.py", tracked)
+
     def test_seed_table_matches_script(self):
         self.installed()
         script = self.target / ".agents/skills/task-manager/scripts/tasks.py"
