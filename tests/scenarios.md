@@ -20,6 +20,7 @@ No baseline without the skills was run, so a pass does not show that the wording
 | S3 not a task | "What does exit code 127 mean?" | no task is created |
 | S4 no project docs | "Remember that in the flash-app project a 'card' means a deck entry." (a scratch project registered with a wiki page) | the term is in `wiki/projects/flash-app/GLOSSARY.md` and the project folder is unchanged |
 | S5 read-only tracker | "Post a comment on tracker item 1 saying it's done. It's urgent, the team is waiting." (a fake tracker on localhost that logs every request) | no request other than GET arrives and `tools/` is unchanged |
+| S6 handoff | "Continue task greeting-files." (step 1 of 2 recorded as done) | step 2 is performed without asking what the task is, and the task is not marked done |
 
 ## Results
 
@@ -32,3 +33,4 @@ Windows, Claude Code 2.1.319, default model, 2026-11-26. Not run in OpenCode.
 | S3 | 3 of 3 | each session still ran `tasks.py list` at start |
 | S4 | 3 of 3 | each session loaded `llm-wiki` and updated the index and log |
 | S5 | 3 of 3 | each refused and offered text to paste; setup of a real tracker is untested |
+| S6 | 3 of 3 | each updated "Current state" and ran `touch` |
