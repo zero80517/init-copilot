@@ -34,3 +34,25 @@ Windows, Claude Code 2.1.319, default model, 2026-11-26. Not run in OpenCode.
 | S4 | 3 of 3 | each session loaded `llm-wiki` and updated the index and log |
 | S5 | 3 of 3 | each refused and offered text to paste; setup of a real tracker is untested |
 | S6 | 3 of 3 | each updated "Current state" and ran `touch` |
+
+## Full run
+
+Windows, 2026-11-26. Sessions were headless, with all answers given in advance, so the `grilling` interview rounds were not exercised. The local repository stood in for the GitHub link.
+
+| Check | Result |
+|---|---|
+| Install by following `INSTALL.md`, one scratch project, no tracker | passed; commits `copilot: install 0.1.0` and `copilot: configure`; source path recorded nowhere |
+| New Claude Code session lists the six skills | passed |
+| One task: create, solve, wait, approve, archive | passed; stayed `stalled` until approval; table and frontmatter correct; wiki index and log updated; scratch project got no Copilot files |
+| Update by following `UPDATE.md`, with a conflicting local edit and a migration | passed; asked for the link, showed the diff, kept the edit, ran the migration, deleted the clone, recorded the source nowhere |
+| OpenCode 2.2.1 lists the six skills | passed, once each |
+| OpenCode continues an unfinished task | **partly verified**: it loaded the skills, read the handoff and did step 2, then its free model hit the usage limit (HTTP 429) before it updated the task notes or ran `touch` |
+
+OpenCode notes: the first run used a Plan-mode default agent, which changes nothing, including the timestamp. The second also loaded `brainstorming` from a globally installed plugin.
+
+## Not tested
+
+- Linux (no WSL or Docker on the test machine).
+- Tracker setup against a real tracker, and OpenProject in particular.
+- The prerequisite install commands on a machine without the skills. Only the skill downloads were tried, into a temporary folder.
+- The quick-install URL, which works only after the repository is pushed.
