@@ -1,0 +1,3 @@
+# Project knowledge lives in the LLM wiki
+
+Everything the Copilot records about a Project, including its glossary and ADRs, is kept in the Copilot's LLM wiki. The Copilot writes none of its own documentation into the Project. This keeps Projects, which may be shared with other people, free of the Copilot's files, and puts all its knowledge in one place with one owner. We rejected the usual arrangement of a `GLOSSARY.md` and `docs/adr/` inside each Project. The costs are that people working on a Project without the Copilot do not see this knowledge, and that it can fall out of date as the Project changes. A Task may still change a Project's documentation when that is the work the user asked for.
