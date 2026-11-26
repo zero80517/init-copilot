@@ -307,8 +307,7 @@ def row(name, priority, status, commentary):
 
 class Parser(argparse.ArgumentParser):
     def error(self, message):
-        self.exit(1, f"{self.prog}: {message}
-")
+        self.exit(1, f"{self.prog}: {message}\n")
 
 
 def build_parser():
