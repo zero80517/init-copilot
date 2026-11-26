@@ -195,5 +195,110 @@ class StateTest(TasksCase):
                 self.readme("bad").write_bytes(original.encode("utf-8"))
 
 
+FRIDAY = "2026-11-20T15:00:00+05:00"
+MONDAY_EARLY = "2026-11-23T14:00:00+05:00"
+MONDAY_LATE = "2026-11-23T16:00:00+05:00"
+
+
+class InactivityTest(TasksCase):
+    def started(self, name, when):
+        self.new(name, now=when)
+        self.ok("start", name, now=when)
+
+    def test_weekend_does_not_count(self):
+        self.started("a", FRIDAY)
+        self.ok("check", now=MONDAY_EARLY)
+        self.assertIn("status: in progress\n", self.text("a"))
+
+    def test_over_one_working_day_stalls(self):
+        self.started("a", FRIDAY)
+        result = self.ok("check", now=MONDAY_LATE)
+        self.assertIn("a", result.stdout)
+        self.assertIn("status: stalled\n", self.text("a"))
+        self.assertIn("commentary: stopped suddenly\n", self.text("a"))
+        self.assertIn(f"updated: {FRIDAY}\n", self.text("a"))
+        self.assertEqual(self.rows(), ["|[a](a/README.md)|medium|stalled|stopped suddenly|"])
+
+    def test_offsets_are_compared_correctly(self):
+        self.started("a", "2026-11-18T10:00:00+00:00")
+        self.ok("check", now="2026-11-19T14:00:00+05:00")  # 23 hours later
+        self.assertIn("status: in progress\n", self.text("a"))
+
+    def test_only_in_progress_stalls(self):
+        self.new("todo-one", now=FRIDAY)
+        self.new("done-one", now=FRIDAY)
+        self.ok("set", "done-one", "--status", "done", now=FRIDAY)
+        self.ok("check", now="2026-12-23T16:00:00+05:00")
+        self.assertIn("status: todo\n", self.text("todo-one"))
+        self.assertIn("status: done\n", self.text("done-one"))
+
+    def test_list_runs_check(self):
+        self.started("a", FRIDAY)
+        self.assertIn("|stalled|stopped suddenly|", self.ok("list", now=MONDAY_LATE).stdout)
+
+
+class ArchiveTest(TasksCase):
+    def archived(self, name):
+        return self.root / "llm-wiki" / "raw" / "tasks" / name
+
+    def solve(self, name, priority="medium"):
+        self.new(name, priority)
+        self.ok("set", name, "--status", "done")
+        self.ok("archive", name, "--outcome", "solved")
+
+    def test_archive_solved_requires_done(self):
+        self.new("a")
+        self.ok("start", "a")
+        self.refused("archive", "a", "--outcome", "solved")
+        self.assertTrue(self.readme("a").is_file())
+        self.assertFalse(self.archived("a").exists())
+
+    def test_archive_does_not_commit(self):
+        self.solve("a")
+        self.assertEqual(git(self.root, "log", "-1", "--format=%s").strip(), "task: create a")
+
+    def test_archive_cancelled_from_any_status(self):
+        self.new("a")
+        self.ok("archive", "a", "--outcome", "cancelled")
+        self.assertFalse((self.root / "tasks" / "a").exists())
+        self.assertIn("outcome: cancelled\n",
+                      (self.archived("a") / "README.md").read_text(encoding="utf-8"))
+        self.assertEqual(self.rows(), [])
+        self.assertIn("a\tcancelled", self.ok("archived").stdout)
+
+    def test_commit_archive_includes_wiki(self):
+        self.solve("a")
+        page = self.root / "llm-wiki" / "wiki" / "page.md"
+        page.parent.mkdir(parents=True)
+        page.write_text("learned", encoding="utf-8")
+        self.ok("commit-archive", "a")
+        self.assertEqual(git(self.root, "log", "-1", "--format=%s").strip(), "task: archive a")
+        files = git(self.root, "ls-files").splitlines()
+        self.assertIn("llm-wiki/wiki/page.md", files)
+        self.assertIn("llm-wiki/raw/tasks/a/README.md", files)
+        self.assertNotIn("tasks/a/README.md", files)
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+
+    def test_commit_archive_requires_an_archived_task(self):
+        self.new("a")
+        self.refused("commit-archive", "a")
+
+    def test_restore(self):
+        self.solve("a")
+        self.new("urgent", "high")
+        out = self.ok("restore", "a").stdout
+        self.assertIn("WARNING: higher-priority task not finished: urgent (high, todo)", out)
+        self.assertFalse(self.archived("a").exists())
+        self.assertIn("status: in progress\n", self.text("a"))
+        self.assertNotIn("outcome:", self.text("a"))
+        self.assertIn("|[a](a/README.md)|medium|in progress||", self.rows())
+
+    def test_restore_refuses_to_overwrite(self):
+        self.solve("a")
+        (self.root / "tasks" / "a").mkdir()
+        self.refused("restore", "a")
+        self.assertTrue((self.archived("a") / "README.md").is_file())
+
+
 if __name__ == "__main__":
     unittest.main()

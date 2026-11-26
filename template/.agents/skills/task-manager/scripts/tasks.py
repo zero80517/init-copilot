@@ -9,7 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 STATUSES = ("todo", "in progress", "stalled", "done")
@@ -272,10 +272,95 @@ class Copilot:
         self.write_table()
         print(f"{args.name}: updated {fields['updated']}")
 
+    def stall_inactive(self):
+        for name, (fields, body) in self.scan()[0].items():
+            if fields["status"] != "in progress":
+                continue
+            if working_time(parse_time(fields["updated"]), self.now) > timedelta(hours=24):
+                fields.update(status="stalled", commentary="stopped suddenly")
+                self.save(name, fields, body, touched=False)
+                print(f"{name}: stalled (stopped suddenly)")
+
+    def check(self, args):
+        self.stall_inactive()
+        self.write_table()
+
+    def archived_folder(self, name):
+        check_name(name)
+        folder = self.archive / name
+        if not folder.is_dir():
+            raise Refused(f"no archived task named {name}")
+        return folder
+
+    def move(self, source, destination):
+        if destination.exists():
+            raise Refused(f"{destination} already exists; nothing was moved")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.rename(source, destination)
+        except OSError as problem:
+            raise Refused(f"could not move {source}: {problem}")
+
+    def archive_task(self, args):
+        fields, body = self.load(args.name)
+        if args.outcome == "solved" and fields["status"] != "done":
+            raise Refused(f"{args.name} is '{fields['status']}'; only a done task is archived as solved")
+        destination = self.archive / args.name
+        if destination.exists():
+            raise Refused(f"{destination} already exists; nothing was moved")
+        fields["outcome"] = args.outcome
+        self.save(args.name, fields, body)
+        self.move(self.tasks / args.name, destination)
+        self.write_table()
+        print(f"archived to llm-wiki/raw/tasks/{args.name}; "
+              f"update the wiki, then run commit-archive {args.name}")
+
+    def commit_archive(self, args):
+        self.archived_folder(args.name)
+        self.commit(f"task: archive {args.name}", ["tasks", "llm-wiki"])
+
+    def restore(self, args):
+        source = self.archived_folder(args.name)
+        try:
+            fields, body = self.read(source)
+        except BrokenTask as problem:
+            raise Refused(f"the archived README.md {problem}; fix it first")
+        self.move(source, self.tasks / args.name)
+        fields.pop("outcome", None)
+        fields.update(status="in progress", commentary="")
+        self.save(args.name, fields, body)
+        self.write_table()
+        print(f"{args.name}: restored, in progress")
+        self.warn_about_priority(args.name, fields["priority"])
+
+    def archived(self, args):
+        if not self.archive.is_dir():
+            return
+        for folder in sorted(p for p in self.archive.iterdir() if p.is_dir()):
+            try:
+                outcome = self.read(folder)[0].get("outcome", "")
+            except BrokenTask as problem:
+                outcome = f"unreadable: {problem}"
+            print(f"{folder.name}\t{outcome}")
+
     def list(self, args):
+        self.stall_inactive()
         print(self.write_table(), end="")
         for name, reason in self.scan()[1].items():
             print(f"cannot read tasks/{name}/README.md: {reason}", file=sys.stderr)
+
+
+def working_time(start, end):
+    """Time between two moments, counting only Monday to Friday in end's time zone."""
+    moment = start.astimezone(end.tzinfo)
+    total = timedelta()
+    while moment < end:
+        next_day = (moment + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        stop = min(next_day, end)
+        if moment.weekday() < 5:
+            total += stop - moment
+        moment = stop
+    return total
 
 
 def check_name(name):
@@ -334,7 +419,18 @@ def build_parser():
     change.add_argument("--projects")
 
     commands.add_parser("touch", help="record activity on a task").add_argument("name")
-    commands.add_parser("list", help="show the task table")
+    commands.add_parser("list", help="check inactivity and show the task table")
+    commands.add_parser("check", help="mark inactive tasks as stalled")
+
+    archive = commands.add_parser("archive", help="move a task into the LLM wiki's raw folder")
+    archive.add_argument("name")
+    archive.add_argument("--outcome", required=True, choices=("solved", "cancelled"))
+    archive.set_defaults(method="archive_task")
+
+    commands.add_parser(
+        "commit-archive", help="commit an archived task and the wiki update").add_argument("name")
+    commands.add_parser("restore", help="take a task out of the archive").add_argument("name")
+    commands.add_parser("archived", help="list archived tasks")
     return parser
 
 
@@ -348,7 +444,8 @@ def main():
         except ValueError as problem:
             raise Refused(f"bad --now: {problem}")
         copilot = Copilot(args.root.resolve(), now.replace(microsecond=0))
-        getattr(copilot, args.command.replace("-", "_"))(args)
+        method = getattr(args, "method", args.command.replace("-", "_"))
+        getattr(copilot, method)(args)
     except Refused as problem:
         print(problem, file=sys.stderr)
         sys.exit(1)
