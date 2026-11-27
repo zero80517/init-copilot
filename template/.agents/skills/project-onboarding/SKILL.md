@@ -19,7 +19,7 @@ Ask **only what you could not find out** from the project. Ask one question at a
 
 | Topic | What to learn |
 |---|---|
-| Identity | name and path |
+| Identity | name, path, and repository on the forge (from the git remote) |
 | Purpose | what the project is for |
 | Working with it | how work on it should be done: branches, reviews, where changes go |
 | Running and testing | the commands, and what they need |

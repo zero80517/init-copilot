@@ -43,11 +43,13 @@ Ask which language the Copilot should use for replies and for task and wiki docu
 
 Ask which existing projects the Copilot should handle. None is a valid answer. Onboard each one with `project-onboarding`, storing results with `llm-wiki`.
 
-## 7. Tracker
+## 7. Tracker and Forge
 
-Ask whether there is an external task tracker. If not, skip this step.
+Ask whether there is an external task tracker. If not, skip this part.
 
-If there is, follow "Setup or repair" in `tracker-connector`. Use `writing-skills` for the quality of what you write for this installation, such as `config/tracker.md`. Setup includes fetching an item the user chooses and having the user check the result. **If that check fails, fix the tool or tell the user the tracker is not set up; do not report it as working.**
+If there is, follow "Setup or repair" in `tracker-connector`. Use `writing-skills` for the quality of what you write for this installation, such as `config/tracker.md`. Setup includes choosing the write capabilities (none is preselected), fetching an item the user chooses and having the user check the result. **If that check fails, fix the tool or tell the user the tracker is not set up; do not report it as working.**
+
+Then ask whether there is a Forge (GitHub, GitLab, Gitea or similar) that holds the repositories of the Projects. If not, skip this part. If there is, follow "Setup or repair" in `forge-connector`, with the same checks on a real pull request.
 
 ## 8. Task names
 
@@ -76,7 +78,7 @@ Delete the temporary clone, if you made one. Do not write its address anywhere i
 
 ## 11. Hand over
 
-Tell the user to start a new session **in the Copilot folder** and to confirm that these six skills are listed: `task-manager`, `task-solver`, `tracker-connector`, `project-onboarding`, `llm-wiki`, `copilot-updater`. The installation is not confirmed until they are. If they are missing in Claude Code, run in the Copilot folder:
+Tell the user to start a new session **in the Copilot folder** and to confirm that these six skills are listed: `task-manager`, `task-collaborator`, `tracker-connector`, `forge-connector`, `project-onboarding`, `llm-wiki`, `copilot-updater`. The installation is not confirmed until they are. If they are missing in Claude Code, run in the Copilot folder:
 
 ```
 python .agents/skills/copilot-updater/scripts/link.py create --root .

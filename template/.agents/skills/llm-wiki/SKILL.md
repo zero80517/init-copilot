@@ -38,7 +38,7 @@ Add other pages in `wiki/` when a subject outgrows a section or spans projects.
 
 ## Pages
 
-**Project page**: the project's path, purpose, how to work with it, how to run and test it, the user's rules, and links to useful scripts, instructions and documents.
+**Project page**: the project's path, its repository on the forge, purpose, how to work with it, how to run and test it, the user's rules, and links to useful scripts, instructions and documents.
 
 **Project glossary**: one entry per term the project uses in its own sense:
 

@@ -32,6 +32,14 @@ _Avoid_: Task manager (that name means the Copilot's own task handling)
 One entry in the **Tracker**.
 _Avoid_: Task, ticket, work package
 
+**Forge**:
+The external system, such as GitHub, GitLab or Gitea, that hosts **Projects**' repositories along with their pull requests, reviews and CI. It is optional. Local git is not part of it.
+_Avoid_: Version tracker, code host, remote
+
+**Capability**:
+One kind of action on the **Tracker** or **Forge** that the user has chosen to allow the **Copilot**.
+_Avoid_: Permission, scope, right
+
 **Session**:
 One conversation with an agent. A **Task** outlives its sessions and can continue in a new one, under a different harness.
 

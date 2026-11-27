@@ -32,7 +32,7 @@ One request is one task. Problems you meet while solving it, and its steps, are 
 1. Read `config/naming.md` and name the task by that scheme. `config/tracker.md` says how tracker items map to tasks.
 2. If the user did not give a priority, ask.
 3. For a tracker item, have `tracker-connector` fetch it into a temporary folder first, then pass that folder as `--source`.
-4. `create`, then `start` when work begins. Work inside the folder belongs to `task-solver`.
+4. `create`, then `start` when work begins. Work inside the folder belongs to `task-collaborator`.
 
 `create` commits by itself. If it reports that the commit failed, the task exists: fix the git problem and commit it, and do not create it again.
 

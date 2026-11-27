@@ -48,7 +48,7 @@ class InstallTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name)
         self.target = self.base / "мой copilot"
-        self.version = "0.1.0"
+        self.version = "0.2.0"
 
     def install(self, target=None, installer=INSTALLER):
         return run(installer, "install", "--target", str(target or self.target))
@@ -158,6 +158,12 @@ class InstallTest(unittest.TestCase):
                 self.assertNotIn(needle, text, path)
         for needle in needles:
             self.assertNotIn(needle, git(self.target, "log", "--format=%B"))
+
+
+class ReleaseTest(unittest.TestCase):
+    def test_this_version_has_a_migration_note(self):
+        version = (REPO / "VERSION").read_text(encoding="utf-8").strip()
+        self.assertTrue((REPO / "migrations" / f"{version}.md").is_file(), version)
 
 
 if __name__ == "__main__":
