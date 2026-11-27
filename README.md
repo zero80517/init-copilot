@@ -23,8 +23,9 @@ Start every session in your Copilot folder, then ask for work: "solve #6444", "g
 | Skill | Does |
 |---|---|
 | `task-manager` | tasks, priorities, statuses, archive |
-| `task-solver` | solves a task so that any new session can continue it |
-| `tracker-connector` | reads your tracker. It never writes to it. |
+| `task-collaborator` | works on a task with you: agrees the approach before any change, then solves it so that any new session can continue |
+| `tracker-connector` | reads your tracker; writes only what you allow, after you approve each write |
+| `forge-connector` | reads your forge (pull requests, reviews, CI); writes only what you allow, after you approve each write |
 | `project-onboarding` | learns how to work with a project |
 | `llm-wiki` | long-term knowledge, based on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) idea |
 | `copilot-updater` | updates the Copilot |

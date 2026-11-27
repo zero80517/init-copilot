@@ -10,7 +10,7 @@ For the agent running an installation or an update. **Do not continue until ever
 | Windows or Linux | |
 | git, with `user.name` and `user.email` set | `git --version`, `git var GIT_AUTHOR_IDENT` |
 | Python 3.8 or later | `python --version`, then `python3 --version`. Use whichever prints Python 3 in every later command. |
-| Skills `writing-skills`, `grill-with-docs`, `grilling`, `domain-modeling` | see below |
+| Skills `writing-skills`, `grill-me`, `grill-with-docs`, `grilling`, `domain-modeling` | see below |
 
 `grill-with-docs` only loads `grilling` and `domain-modeling`, and in Claude Code only the user can run it. That is why those two are loaded directly.
 
@@ -23,7 +23,7 @@ claude plugin install superpowers@claude-plugins-official
 claude plugin install mattpocock-skills@claude-plugins-official
 ```
 
-`superpowers` provides `writing-skills`. `mattpocock-skills` provides the other three. Inside a session, the same commands are `/plugin install <name>@claude-plugins-official`.
+`superpowers` provides `writing-skills`. `mattpocock-skills` provides the other four. Inside a session, the same commands are `/plugin install <name>@claude-plugins-official`.
 
 ## OpenCode
 
@@ -42,11 +42,12 @@ superpowers@git+https://github.com/obra/superpowers.git
 
 Do not use the npm fallback in the superpowers instructions.
 
-**The other three:** `git clone --depth 1 https://github.com/mattpocock/skills.git` into a new temporary folder, then copy these whole folders into `~/.config/opencode/skills/<name>/`:
+**The other four:** `git clone --depth 1 https://github.com/mattpocock/skills.git` into a new temporary folder, then copy these whole folders into `~/.config/opencode/skills/<name>/`:
 
 - `skills/engineering/grill-with-docs`
 - `skills/engineering/domain-modeling`
 - `skills/productivity/grilling`
+- `skills/productivity/grill-me`
 
 Copy whole folders: `domain-modeling` needs the format files beside its `SKILL.md`. If a path no longer exists, find the folder that holds the skill of that name; do not guess. Delete the temporary clones. Downloaded skills do not update themselves; copy them again to update.
 
